@@ -1,5 +1,7 @@
 # Administração do lab
 
+O [painel local](painel.md) também oferece controles pelo navegador do host.
+
 Guia de operação do dia a dia. Todos os comandos rodam **no host**, na raiz do repositório.
 
 ## Ciclo de vida

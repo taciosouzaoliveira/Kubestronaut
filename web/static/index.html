@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kubestronaut Lab</title>
+<link rel="stylesheet" href="/static/tw.css"><link rel="stylesheet" href="/static/xterm.css"><link rel="stylesheet" href="/static/app.css">
+<script defer src="/static/xterm.js"></script><script defer src="/static/app.js"></script></head>
+<body>
+<template id="logo"><svg width="36" height="36" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 2 36 11V29L20 38 4 29V11Z" fill="#123e46"/><path d="m20 10 9 5v10l-9 5-9-5V15Zm0 20V20m-9-5 9 5 9-5"/><circle cx="20" cy="20" r="3" fill="currentColor"/></svg></template>
+<section id="login" hidden><form id="gate" class="panel">
+<div class="brand"></div><div class="eyebrow mt-10">ACESSO LOCAL</div><h1 class="mt-2 mb-3">Entrar no laboratório</h1>
+<p>No terminal do Debian, consulte sua chave de acesso.</p>
+<code class="block my-5">cat ~/.config/ks-lab/token</code>
+<label>Chave do painel<input id="key" type="password" required autocomplete="current-password" class="my-2 w-full"></label>
+<button class="primary w-full mt-3">Entrar</button><p id="loginError" role="alert" class="mt-3"></p>
+</form></section>
+<div id="shell" hidden>
+<aside><div class="brand"></div><nav></nav><div class="mt-auto"><p class="small mb-3">127.0.0.1 · Debian</p><button id="logout">Sair do painel</button></div></aside>
+<main><header class="flex flex-wrap justify-between items-center gap-3"><div><div class="eyebrow" id="crumb">KUBESTRONAUT / LAB</div><h1 id="heading"></h1></div><div class="flex items-center gap-3"><span class="small" id="stamp"></span><button id="refresh">Atualizar</button><span id="profile" class="pill"></span></div></header>
+<div id="busy" role="status" hidden></div><div id="msg" role="alert" hidden></div>
+<section id="content"></section>
+</main></div>
+<dialog id="dialog"><form id="prompt"><h2 id="title"></h2><p id="explain" class="my-4"></p><div id="fields"></div><div class="flex gap-3 mt-5 justify-end"><button type="button" id="cancel">Cancelar</button><button id="submit" class="primary">Confirmar</button></div></form></dialog>
+<dialog id="reader"><div class="flex justify-between items-center"><h2 id="logTitle"></h2><button id="close">Fechar</button></div><pre id="log" class="mt-5"></pre></dialog>
+</body></html>

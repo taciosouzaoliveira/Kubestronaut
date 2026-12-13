@@ -88,6 +88,10 @@ kubectl get nodes
 
 ## Administração do lab
 
+O [painel web local](http://127.0.0.1:8787) administra o lab no navegador do host. Consulte a chave com `cat ~/.config/ks-lab/token`. Para instalar ou atualizar, use `make web-install`. Veja o [guia do painel](docs/painel.md).
+
+Na validação no Debian, o serviço systemd do painel usou 11 MiB após os testes e atingiu 30,8 MiB de pico. A medição exclui o navegador, as VMs e a compilação.
+
 | Comando                           | O que faz                                                   |
 |-----------------------------------|-------------------------------------------------------------|
 | `make up PROFILE=cka\|ckad\|cks`  | Cria e configura o cluster, valida e tira o snapshot `clean` |
@@ -161,7 +165,7 @@ Leituras de `free -m` e `virsh dommemstat` após os testes, com pequenas diferen
 - [x] Fase 2: perfil CKAD
 - [x] Fase 3: perfil CKS e add-ons de segurança
 - [x] Medição de RAM por perfil publicada no README
-- [ ] Saída `status.json` integrada a um painel web
+- [x] Fase 4 — painel web local integrado ao status.json
 - [ ] Versão distribuída em múltiplas máquinas físicas
 
 ## Trilha Kubestronaut
