@@ -118,7 +118,12 @@ Guia completo: [docs/administracao.md](docs/administracao.md).
 - Reservas do kubelet e `evictionHard` ajustados para nodes de 1,5 GB
 - Add-ons pesados desligados por padrão
 
-A tabela com o consumo real medido em cada perfil será publicada aqui assim que a primeira versão estiver validada.
+| Fase ou perfil | Host usado (MiB) | Disponível (MiB) |
+|---|---:|---:|
+| Antes da preparação | 3982 | 3634 |
+| Fase 0, sem VMs | 3866 | 3749 |
+
+No Debian 13, execute `sudo bash scripts/ks-host.sh`. KSM ativo e zram de 3808 MiB com prioridade 100. A swap em /dev/sda3 permanece ativa. A zram ainda estava vazia e a diferença entre leituras não mede o ganho do KSM.
 
 ## Estrutura do repositório
 
@@ -138,6 +143,7 @@ A tabela com o consumo real medido em cada perfil será publicada aqui assim que
 ## Roadmap
 
 - [x] Planejamento e arquitetura
+- [x] Fase 0 — preparação do host
 - [ ] Fase 1: base do cluster (perfil CKA) com snapshots e validação
 - [ ] Fase 2: perfil CKAD
 - [ ] Fase 3: perfil CKS e add-ons de segurança
