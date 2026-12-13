@@ -1,0 +1,36 @@
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfvars
+!example.tfvars
+crash.log
+.terraform.lock.hcl
+
+# Ansible
+*.retry
+ansible/inventory/hosts*
+!ansible/inventory/.gitkeep
+
+# Segredos e chaves
+*.pem
+*.key
+id_*
+.env
+kubeconfig*
+*.kubeconfig
+
+# Estado local do lab
+state/*
+!state/.gitkeep
+
+# Imagens e discos
+*.qcow2
+*.img
+*.iso
+
+# Editores e SO
+.vscode/
+.idea/
+*.swp
+.DS_Store
