@@ -1,0 +1,16 @@
+- hosts: all
+  become: true
+  gather_facts: false
+  pre_tasks:
+    - wait_for_connection:
+        timeout: 300
+    - raw: cloud-init status --wait || test $? = 2
+      changed_when: false
+  roles:
+    - {role: common, tags: common}
+- hosts: ks-cp
+  become: true
+  roles: [control-plane, tools]
+- hosts: ks-w1:ks-w2
+  become: true
+  roles: [workers]

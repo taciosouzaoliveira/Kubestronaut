@@ -1,0 +1,13 @@
+- stat:
+    path: /etc/kubernetes/kubelet.conf
+  register: joined
+- name: Gerar comando temporário
+  command: kubeadm token create --ttl 10m --print-join-command
+  delegate_to: ks-cp
+  register: join
+  no_log: true
+  when: not joined.stat.exists
+- name: Ingressar no cluster
+  command: "{{ join.stdout }}"
+  no_log: true
+  when: not joined.stat.exists

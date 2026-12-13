@@ -1,0 +1,33 @@
+- name: Inicializar control plane
+  shell: |
+    set -eu
+    cat >/etc/ks-init.yaml <<CONFIG
+    apiVersion: kubeadm.k8s.io/v1beta4
+    kind: ClusterConfiguration
+    kubernetesVersion: $(kubeadm version -o short)
+    networking:
+      podSubnet: 10.244.0.0/16
+    ---
+    apiVersion: kubelet.config.k8s.io/v1beta1
+    kind: KubeletConfiguration
+    systemReserved: {memory: 128Mi}
+    kubeReserved: {memory: 96Mi}
+    evictionHard:
+      memory.available: 60Mi
+      nodefs.available: 5%
+      imagefs.available: 5%
+      nodefs.inodesFree: 5%
+    CONFIG
+    kubeadm init --config /etc/ks-init.yaml --skip-token-print
+  args:
+    creates: /etc/kubernetes/admin.conf
+- name: Configurar usuário e rede
+  shell: |
+    set -eu
+    install -d -o student -g student /home/student/.kube
+    install -m600 -o student -g student /etc/kubernetes/admin.conf /home/student/.kube/config
+    export KUBECONFIG=/etc/kubernetes/admin.conf
+    if [ "{{ cni | default('calico') }}" = calico ] && ! kubectl -n kube-system get ds calico-node; then
+      curl -fsSL https://raw.githubusercontent.com/projectcalico/calico/v3.33.1/manifests/calico.yaml -o /tmp/ks-calico.yaml
+      kubectl apply --server-side -f /tmp/ks-calico.yaml
+    fi

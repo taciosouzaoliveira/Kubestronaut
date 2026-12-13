@@ -1,0 +1,38 @@
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+def run(*args):
+    return subprocess.check_output(args, text=True).strip()
+
+def vm(*args):
+    return run('virsh', '-c', 'qemu:///system', *args)
+
+def remote(cmd):
+    return run('bash', 'scripts/ssh.sh', 'cp', cmd)
+
+host = dict(zip(('total', 'used', 'free', 'shared', 'cache', 'available'),
+                map(int, run('free', '-m').splitlines()[1].split()[1:])))
+profile = Path('state/profile')
+data = dict(profile=profile.read_text().strip() if profile.exists() else os.getenv('PROFILE'),
+            host_mib=host, vms={}, addons={}, ready=[], pods=[])
+for name in ('ks-cp', 'ks-w1', 'ks-w2'):
+    active = vm('domstate', name) == 'running'
+    stats = dict(line.split() for line in vm('dommemstat', name).splitlines()) if active else {}
+    snap = vm('snapshot-current', name, '--name') if vm('snapshot-list', name, '--name') else None
+    data['vms'][name] = dict(running=active, rss_mib=int(stats.get('rss',0))//1024, snapshot=snap)
+if data['vms']['ks-cp']['running']:
+    nodes = json.loads(remote('kubectl get nodes -o json'))['items']
+    data['ready'] = [n['metadata']['name'] for n in nodes if any(
+        c['type']=='Ready' and c['status']=='True' for c in n['status']['conditions'])]
+    data['pods'] = remote('kubectl -n kube-system get pods --no-headers').splitlines()
+    resources = remote('kubectl get deploy -A; kubectl get crd -o name')
+    for key, match in [('local-path','local-path-provisioner'),('metrics-server','metrics-server'),
+                       ('gateway-api','gatewayclasses.gateway.networking.k8s.io'),('ingress','ks-ingress')]:
+        data['addons'][key] = match in resources
+out = json.dumps(data if sys.argv[1]=='status' else data['addons'], indent=2)
+if os.getenv('FORMAT')=='json' and sys.argv[1]=='status':
+    Path('state/status.json').write_text(out+'\n')
+print(out)

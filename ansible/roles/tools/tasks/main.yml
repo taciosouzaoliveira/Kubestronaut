@@ -1,0 +1,23 @@
+- name: Instalar ferramentas de estudo
+  shell: |
+    set -eu
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get install -y bash-completion vim {{ 'podman' if profile | default('cka') == 'ckad' else '' }}
+    echo 'runtime-endpoint: unix:///run/containerd/containerd.sock' >/etc/crictl.yaml
+    version=v$(sed -nE 's/.*image: .*etcd:([0-9.]+).*/\1/p' /etc/kubernetes/manifests/etcd.yaml)
+    if ! etcdctl version | grep -F "${version#v}"; then
+      curl -fsSL "https://github.com/etcd-io/etcd/releases/download/$version/etcd-$version-linux-amd64.tar.gz" -o /tmp/ks-etcd.tgz
+      tar -xzf /tmp/ks-etcd.tgz -C /usr/local/bin --strip-components=1 "etcd-$version-linux-amd64/etcdctl" "etcd-$version-linux-amd64/etcdutl"
+    fi
+    if ! command -v helm; then
+      curl -fsSL https://get.helm.sh/helm-v3.19.0-linux-amd64.tar.gz -o /tmp/ks-helm.tgz
+      tar -xzf /tmp/ks-helm.tgz -C /usr/local/bin --strip-components=1 linux-amd64/helm
+    fi
+    echo 'set tabstop=2 expandtab shiftwidth=2' >/home/student/.vimrc
+    chown student:student /home/student/.vimrc
+- blockinfile:
+    path: /home/student/.bashrc
+    block: |
+      source <(kubectl completion bash)
+      alias k=kubectl
+      complete -o default -F __start_kubectl k
