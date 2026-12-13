@@ -123,12 +123,14 @@ Guia completo: [docs/administracao.md](docs/administracao.md).
 | Antes da preparação | 3982 | 3634 |
 | Fase 0, sem VMs | 3866 | 3749 |
 | CKA | 6818 | 797 |
+| CKAD | 6,6 GiB (aprox. 6758) | 878 |
 
 No Debian 13, execute `sudo bash scripts/ks-host.sh`. KSM ativo e zram de 3808 MiB com prioridade 100. A swap em /dev/sda3 permanece ativa. A zram ainda estava vazia e a diferença entre leituras não mede o ganho do KSM.
 
 | Perfil | ks-cp usado (MiB) | ks-w1 usado (MiB) | RSS QEMU total (MiB) |
 |---|---:|---:|---:|
 | CKA | 1174 | 521 | 3087 |
+| CKAD | 1225 | 498 | 2570 |
 
 Leituras de `free -m` e `virsh dommemstat` após os testes, com pequenas diferenças de horário. No CKA, KSM compartilhou 1218 páginas adicionais (4,8 MiB brutos). A zram armazenou 3145 MiB em 1264 MiB físicos, economia de cerca de 1881 MiB no host inteiro.
 
@@ -152,7 +154,7 @@ Leituras de `free -m` e `virsh dommemstat` após os testes, com pequenas diferen
 - [x] Planejamento e arquitetura
 - [x] Fase 0 — preparação do host
 - [x] Fase 1: base do cluster (perfil CKA) com snapshots e validação
-- [ ] Fase 2: perfil CKAD
+- [x] Fase 2: perfil CKAD
 - [ ] Fase 3: perfil CKS e add-ons de segurança
 - [ ] Medição de RAM por perfil publicada no README
 - [ ] Saída `status.json` integrada a um painel web

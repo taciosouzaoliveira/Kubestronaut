@@ -18,6 +18,7 @@ case $profile in cka|ckad|cks) ;; *) exit 2;; esac
 snap=ks-$profile-clean
 case $1 in
  up)
+ if [[ $profile == cka && $PROFILE == ckad ]]; then profile=ckad; snap=ks-ckad-clean; fi
  [[ $profile == "$PROFILE" ]] || { echo 'Troca de perfil requer um cluster limpo'; exit 1; }
  bash scripts/provision.sh
  start

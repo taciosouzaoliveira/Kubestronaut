@@ -17,6 +17,8 @@ Guia de operação do dia a dia. Todos os comandos rodam **no host**, na raiz do
 
 ## Trocar de perfil
 
+Para avançar do CKA ao CKAD, execute `make up PROFILE=ckad`. O snapshot anterior é preservado. A validação cria uma imagem local de teste com Podman sem root, confere sua existência e remove a imagem de teste.
+
 Cada perfil tem seu próprio snapshot `clean`.
 
 ```bash
