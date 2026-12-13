@@ -82,3 +82,26 @@ Grava `state/status.json` com VMs ligadas, RAM por VM e do host, perfil ativo, a
 | Pods com `OOMKilled` ou `Evicted`         | `make status`; desligue add-ons ou o `ks-w2`                  |
 | Host lento                                | Feche o navegador, confira KSM e zram, use `make stop`        |
 | Cluster em estado estranho                | `make reset`                                                  |
+
+## Perfil CKS
+
+A partir do CKA ou CKAD, `make up PROFILE=cks` desliga os nodes e conecta clones próprios do CKS. Os discos Calico permanecem no pool. O cluster CKS usa Cilium com IPAM do Kubernetes. Para voltar ao snapshot do perfil ativo, use `make reset`. A restauração descarta alterações posteriores ao snapshot.
+
+Use `make addon-on NAME=...` e `make addon-off NAME=...`. O estado dos controles CKS no JSON registra o último comando concluído. Alterações manuais dentro da VM não atualizam esse registro.
+
+| NAME | Comportamento |
+|---|---|
+| falco | DaemonSet nos workers com modern eBPF |
+| trivy | Instala o CLI sob demanda. Sem daemon residente |
+| sbom | Gera ~/ks-sbom.json no control plane em CycloneDX |
+| kube-bench | Job no namespace ks-bench |
+| gvisor | Instala runsc nos workers ativos e publica a RuntimeClass gvisor |
+| apparmor | Perfil local ks-lab nos workers ativos |
+| seccomp | Perfil Localhost ks-lab.json nos workers ativos |
+| audit | Registra metadados de acessos a Secrets e ConfigMaps no log do apiserver |
+| encryption | Regrava Secrets com criptografia em repouso. Ao desligar, regrava em claro e conserva a chave local para leitura |
+| image-policy | Exemplo de ImagePolicyWebhook em https://127.0.0.1:9443/review. Sem servidor de decisão, permite requisições por padrão |
+| psa | Aplica o nível restricted no namespace ks-psa |
+| wireguard | Criptografia entre nodes com Cilium |
+
+Os controles do apiserver reiniciam o pod estático. Evite mudanças simultâneas. O perfil AppArmor e o seccomp servem para exercícios. Desative-os após remover os pods que os usam. Desligar os CLIs preserva os binários e relatórios locais.

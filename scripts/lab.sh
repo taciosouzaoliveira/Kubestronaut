@@ -18,6 +18,12 @@ case $profile in cka|ckad|cks) ;; *) exit 2;; esac
 snap=ks-$profile-clean
 case $1 in
  up)
+ if [[ $profile != cks && $PROFILE == cks ]]; then
+  stop
+  bash scripts/cks-disks.sh
+  profile=cks
+  snap=ks-cks-clean
+ fi
  if [[ $profile == cka && $PROFILE == ckad ]]; then profile=ckad; snap=ks-ckad-clean; fi
  [[ $profile == "$PROFILE" ]] || { echo 'Troca de perfil requer um cluster limpo'; exit 1; }
  bash scripts/provision.sh
@@ -34,11 +40,15 @@ case $1 in
  for n in ks-cp ks-w1 ks-w2; do v snapshot-info "$n" "$snap" >/dev/null; done
  stop
  for n in ks-cp ks-w1 ks-w2; do v snapshot-revert "$n" "$snap"; done
+ if [[ $profile == cks ]]; then for a in falco trivy sbom kube-bench gvisor apparmor seccomp audit encryption image-policy psa wireguard; do rm -f "state/addons/$a"; done; fi
  start;;
  status|addons) python3 scripts/status.py "$1";;
  addon-on|addon-off)
  [[ $NAME =~ ^[a-z0-9-]+$ ]]
- bash scripts/ssh.sh cp bash -s -- "${1#addon-}" "$NAME" <addons/manage.sh;;
+ case $NAME in
+ local-path|metrics-server|gateway-api|ingress) bash scripts/ssh.sh cp bash -s -- "${1#addon-}" "$NAME" <addons/manage.sh;;
+ *) [[ $profile == cks ]]; bash addons/security.sh "${1#addon-}" "$NAME";;
+ esac;;
  worker2-on)
  running ks-w2 || v start ks-w2
  ansible-playbook ansible/site.yml --limit ks-w2
@@ -48,6 +58,7 @@ case $1 in
  bash scripts/ssh.sh w2 'sudo kubeadm reset -f'
  v shutdown ks-w2;;
  destroy)
+ python3 scripts/validate-state.py
  read -rp 'Digite ks-destroy para excluir o lab: ' answer
  [[ $answer == ks-destroy ]]
  stop

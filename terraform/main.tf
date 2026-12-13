@@ -91,3 +91,11 @@ output "workers" { value = var.workers }
 output "inventory" {
   value = join("\n", [for name, n in local.nodes : "${name} ansible_host=192.168.160.${n}"])
 }
+resource "libvirt_volume" "cks" {
+  for_each       = local.nodes
+  name           = "${each.key}-cks.qcow2"
+  pool           = libvirt_pool.lab.name
+  base_volume_id = libvirt_volume.base.id
+  size           = 16106127360
+  format         = "qcow2"
+}

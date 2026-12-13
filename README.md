@@ -76,6 +76,8 @@ Falco (eBPF), trivy e SBOM, kube-bench, perfis AppArmor e seccomp, gVisor (`runs
 
 ## Início rápido
 
+O host de referência usa Kubernetes 1.37.4 nas VMs, Terraform 1.17.3 e o provider libvirt 0.8.3. Instale também `xorriso` ou `mkisofs`. O acesso é por uma chave exclusiva gerada em `state/`, ignorada pelo Git. Não remova esse diretório enquanto o laboratório existir.
+
 ```bash
 git clone https://github.com/taciosouzaoliveira/Kubestronaut.git
 cd Kubestronaut
@@ -124,6 +126,7 @@ Guia completo: [docs/administracao.md](docs/administracao.md).
 | Fase 0, sem VMs | 3866 | 3749 |
 | CKA | 6818 | 797 |
 | CKAD | 6,6 GiB (aprox. 6758) | 878 |
+| CKS | 6,2 GiB (aprox. 6349) | aprox. 1331 |
 
 No Debian 13, execute `sudo bash scripts/ks-host.sh`. KSM ativo e zram de 3808 MiB com prioridade 100. A swap em /dev/sda3 permanece ativa. A zram ainda estava vazia e a diferença entre leituras não mede o ganho do KSM.
 
@@ -131,6 +134,7 @@ No Debian 13, execute `sudo bash scripts/ks-host.sh`. KSM ativo e zram de 3808 M
 |---|---:|---:|---:|
 | CKA | 1174 | 521 | 3087 |
 | CKAD | 1225 | 498 | 2570 |
+| CKS | 1278 | 592 | 2565 |
 
 Leituras de `free -m` e `virsh dommemstat` após os testes, com pequenas diferenças de horário. No CKA, KSM compartilhou 1218 páginas adicionais (4,8 MiB brutos). A zram armazenou 3145 MiB em 1264 MiB físicos, economia de cerca de 1881 MiB no host inteiro.
 
@@ -155,8 +159,8 @@ Leituras de `free -m` e `virsh dommemstat` após os testes, com pequenas diferen
 - [x] Fase 0 — preparação do host
 - [x] Fase 1: base do cluster (perfil CKA) com snapshots e validação
 - [x] Fase 2: perfil CKAD
-- [ ] Fase 3: perfil CKS e add-ons de segurança
-- [ ] Medição de RAM por perfil publicada no README
+- [x] Fase 3: perfil CKS e add-ons de segurança
+- [x] Medição de RAM por perfil publicada no README
 - [ ] Saída `status.json` integrada a um painel web
 - [ ] Versão distribuída em múltiplas máquinas físicas
 

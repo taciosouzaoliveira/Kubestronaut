@@ -53,6 +53,7 @@ sudo etcdctl --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki
 sudo etcdutl snapshot status "/root/$ns.db"
 sudo rm "/root/$ns.db"
 REMOTE
+if [[ ${PROFILE:-$(cat state/profile 2>/dev/null || true)} == cks || $(cat state/profile 2>/dev/null || true) == cks ]]; then bash scripts/verify-cks.sh; fi
 for n in cp w1; do
  bash scripts/ssh.sh "$n" free -m
  virsh -c qemu:///system dommemstat ks-$n

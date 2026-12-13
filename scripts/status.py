@@ -32,6 +32,9 @@ if data['vms']['ks-cp']['running']:
     for key, match in [('local-path','local-path-provisioner'),('metrics-server','metrics-server'),
                        ('gateway-api','gatewayclasses.gateway.networking.k8s.io'),('ingress','ks-ingress')]:
         data['addons'][key] = match in resources
+if data["profile"] == "cks":
+    for name in "falco trivy sbom kube-bench gvisor apparmor seccomp audit encryption image-policy psa wireguard".split():
+        data["addons"][name] = Path("state/addons", name).exists()
 out = json.dumps(data if sys.argv[1]=='status' else data['addons'], indent=2)
 if os.getenv('FORMAT')=='json' and sys.argv[1]=='status':
     Path('state/status.json').write_text(out+'\n')
