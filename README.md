@@ -92,7 +92,7 @@ kubectl get nodes
 
 ## Administração do lab
 
-O [painel web local](http://127.0.0.1:8787) administra o lab no navegador do host. Consulte a chave com `cat ~/.config/ks-lab/token`. Para instalar ou atualizar, use `make web-install`. Veja o [guia do painel](docs/painel.md).
+O [painel web local](http://127.0.0.1:8787) administra o lab no navegador do host. Consulte a chave com `cat ~/.config/ks-lab/token`. Para instalar ou atualizar, use `make web-install`. Veja o [guia do painel](docs/painel.md) e o [guia de uso](docs/guia-uso.md), com os comandos do dia a dia, onde executar cada um e a RAM medida.
 
 | Visão geral | Terminal SSH no navegador |
 |---|---|
@@ -160,7 +160,7 @@ Leituras de `free -m` e `virsh dommemstat` após os testes, com pequenas diferen
 │   └── inventory/      # gerado a partir dos outputs do Terraform
 ├── addons/             # manifests e scripts de cada add-on
 ├── scripts/            # verify.sh, snapshots, status
-├── docs/               # guia do zero, administração, painel, escala
+├── docs/               # guia do zero, administração, painel, guia de uso, escala
 ├── web/                # painel web local (Go + xterm.js)
 ├── state/              # status.json (ignorado pelo git)
 └── Makefile
