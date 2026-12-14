@@ -4,12 +4,14 @@ Laboratório Kubernetes enxuto e 100% automatizado para treinar as provas práti
 
 O cluster é criado com **Terraform** (VMs em KVM/libvirt), configurado com **Ansible** e inicializado com **kubeadm**. Tudo foi pensado para rodar em hardware modesto: o host de referência tem apenas **8 GiB de RAM**.
 
-![Status](https://img.shields.io/badge/status-em%20constru%C3%A7%C3%A3o-orange)
+![Status](https://img.shields.io/badge/status-funcional-brightgreen)
 ![Kubernetes](https://img.shields.io/badge/kubernetes-kubeadm-326CE5?logo=kubernetes&logoColor=white)
 ![Terraform](https://img.shields.io/badge/IaC-Terraform-7B42BC?logo=terraform&logoColor=white)
 ![Ansible](https://img.shields.io/badge/config-Ansible-EE0000?logo=ansible&logoColor=white)
 ![KVM](https://img.shields.io/badge/virtualiza%C3%A7%C3%A3o-KVM%20%2F%20libvirt-FCC624?logo=linux&logoColor=black)
 ![License](https://img.shields.io/badge/licen%C3%A7a-MIT-green)
+
+![Demonstração do painel: login, início do cluster, workers sob demanda e terminal SSH](docs/img/demo.gif)
 
 ---
 
@@ -76,6 +78,8 @@ Falco (eBPF), trivy e SBOM, kube-bench, perfis AppArmor e seccomp, gVisor (`runs
 
 ## Início rápido
 
+Primeira vez? Siga o guia [Construindo o lab do zero](docs/do-zero.md), que parte de um Debian 13 recém-instalado: virtualização, KVM, permissões, preparação do host, cluster e painel.
+
 O host de referência usa Kubernetes 1.37.4 nas VMs, Terraform 1.17.3 e o provider libvirt 0.8.3. Instale também `xorriso` ou `mkisofs`. O acesso é por uma chave exclusiva gerada em `state/`, ignorada pelo Git. Não remova esse diretório enquanto o laboratório existir.
 
 ```bash
@@ -89,6 +93,10 @@ kubectl get nodes
 ## Administração do lab
 
 O [painel web local](http://127.0.0.1:8787) administra o lab no navegador do host. Consulte a chave com `cat ~/.config/ks-lab/token`. Para instalar ou atualizar, use `make web-install`. Veja o [guia do painel](docs/painel.md).
+
+| Visão geral | Terminal SSH no navegador |
+|---|---|
+| ![Visão geral do painel com 2 de 3 nós prontos](docs/img/painel-visao-geral.png) | ![Terminal SSH no painel com kubectl get ns e get nodes](docs/img/painel-terminal-ssh.png) |
 
 Na validação no Debian, o serviço systemd do painel usou 11 MiB após os testes e atingiu 30,8 MiB de pico. A medição exclui o navegador, as VMs e a compilação.
 
@@ -152,7 +160,8 @@ Leituras de `free -m` e `virsh dommemstat` após os testes, com pequenas diferen
 │   └── inventory/      # gerado a partir dos outputs do Terraform
 ├── addons/             # manifests e scripts de cada add-on
 ├── scripts/            # verify.sh, snapshots, status
-├── docs/               # arquitetura, administração, escala, troubleshooting
+├── docs/               # guia do zero, administração, painel, escala
+├── web/                # painel web local (Go + xterm.js)
 ├── state/              # status.json (ignorado pelo git)
 └── Makefile
 ```

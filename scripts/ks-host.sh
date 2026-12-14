@@ -2,7 +2,6 @@
 set -euo pipefail
 # Executar como root no Debian 13.
 test "$EUID" = 0
-grep -q '^/dev/sda3 ' /proc/swaps
 tmp=$(mktemp -d)
 trap 'rm -f "$tmp/key" "$tmp/key.gpg"; rmdir "$tmp"' EXIT
 curl -fsSL https://apt.releases.hashicorp.com/gpg -o "$tmp/key"
@@ -30,7 +29,7 @@ UNIT
 systemctl daemon-reload
 systemctl enable --now ks-ksm.service
 systemctl start dev-zram0.swap
-grep '^/dev/sda3 ' /proc/swaps
+swapon --show
 grep '^/dev/zram0 ' /proc/swaps
 grep -x 1 /sys/kernel/mm/ksm/run
 terraform version
